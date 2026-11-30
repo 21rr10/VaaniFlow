@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react'
-import { searchApi, meetingsApi, slackApi } from '../api'
+import api, { searchApi, meetingsApi, slackApi } from '../api'
 import type { Meeting } from '../api'
 import { LanguageBadge, getLangColor } from '../components/LanguageBadge'
 
@@ -29,9 +29,9 @@ export function OverviewPage({ onNavigate }: { onNavigate: (p: any) => void }) {
     meetingsApi.list().then(m => setMeetings(m.slice(0, 5))).catch(() => {})
     slackApi.status().then(setSlackStatus).catch(() => {})
 
-    // Health check
-    fetch((import.meta.env.VITE_API_URL || 'http://localhost:8000') + '/health')
-      .then(r => setApiOk(r.ok))
+    // Health check using the same configured API client
+    api.get('/health', { timeout: 30000 })
+      .then(r => setApiOk(r.status === 200))
       .catch(() => setApiOk(false))
   }, [])
 
