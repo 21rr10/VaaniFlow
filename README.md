@@ -2,7 +2,7 @@
 
 **Multilingual Workplace Intelligence for Indian Teams**
 
-> Built for the Scaler × Wispr Flow Hackathon — Round 3
+> Built for the Scaler × Wispr Flow Hackathon — Round 2
 
 A voice-first transcription and translation layer that captures multilingual Indian workplace conversations — Hindi, Hinglish, Tamil, Telugu, Marathi, Bengali, and 18 more Indian languages — and makes them searchable and reviewable.
 
@@ -12,8 +12,8 @@ A voice-first transcription and translation layer that captures multilingual Ind
 
 ```bash
 # Clone and start — no API keys required
-git clone <your-repo-url>
-cd vaaniflow
+git clone https://github.com/21rr10/VaaniFlow.git
+cd VaaniFlow
 docker-compose up --build
 ```
 
