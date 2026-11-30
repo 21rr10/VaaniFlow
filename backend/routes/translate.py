@@ -90,10 +90,9 @@ async def translate(req: TranslateRequest):
         )
 
     # MyMemory free translation (no key needed)
+    src = req.source_lang.split("-")[0]
+    tgt = req.target_lang.split("-")[0]
     try:
-        # MyMemory uses ISO-639 codes — strip -IN suffix
-        src = req.source_lang.split("-")[0]
-        tgt = req.target_lang.split("-")[0]
         async with httpx.AsyncClient(timeout=10.0) as client:
             resp = await client.get(
                 MYMEMORY_URL,
@@ -102,14 +101,36 @@ async def translate(req: TranslateRequest):
             resp.raise_for_status()
             data = resp.json()
             translated = data.get("responseData", {}).get("translatedText", "")
-            if not translated or translated == req.text:
-                raise ValueError("Empty translation")
+            if not translated or translated == req.text or "MYMEMORY WARNING" in translated.upper():
+                raise ValueError("Empty or rate-limited translation")
             return TranslateResponse(
                 original_text=req.text,
                 translated_text=translated,
                 source_lang=req.source_lang,
                 target_lang=req.target_lang,
                 provider="mymemory",
+            )
+    except Exception:
+        pass
+
+    # Fallback: Google Translate public endpoint (no key needed)
+    try:
+        async with httpx.AsyncClient(timeout=10.0) as client:
+            resp = await client.get(
+                "https://translate.googleapis.com/translate_a/single",
+                params={"client": "gtx", "sl": src, "tl": tgt, "dt": "t", "q": req.text},
+            )
+            resp.raise_for_status()
+            data = resp.json()
+            translated = "".join(part[0] for part in data[0] if part and part[0])
+            if not translated:
+                raise ValueError("Empty translation")
+            return TranslateResponse(
+                original_text=req.text,
+                translated_text=translated,
+                source_lang=req.source_lang,
+                target_lang=req.target_lang,
+                provider="google_gtx",
             )
     except Exception as e:
         return TranslateResponse(
