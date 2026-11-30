@@ -1,4 +1,4 @@
-# VaaniFlow 🎙️
+# VaaniFlow
 
 **Multilingual Workplace Intelligence for Indian Teams**
 
@@ -8,7 +8,7 @@ A voice-first transcription and translation layer that captures multilingual Ind
 
 ---
 
-## 🚀 Quick Start (Docker)
+## Quick Start (Docker)
 
 ```bash
 # Clone and start — no API keys required
@@ -23,7 +23,7 @@ The backend API is at **http://localhost:8000** (Swagger docs at `/docs`).
 
 ---
 
-## 🧰 Local Development
+## Local Development
 
 ### Backend (FastAPI)
 ```bash
@@ -42,9 +42,9 @@ npm run dev
 
 ---
 
-## ✨ Features
+## Features
 
-### 🎙️ Meetings
+### Meetings
 - Start/stop microphone recording with explicit permission prompt
 - **Live transcription** via Web Speech API (Chrome/Edge)
 - **Demo Mode** clearly labeled when browser STT is unavailable
@@ -53,7 +53,7 @@ npm run dev
 - Original text preserved — English translation shown separately
 - Inline transcript editing and review
 
-### 💬 Slack (Demo Workspace)
+### Slack (Demo Workspace)
 - Pre-seeded Hinglish, Hindi, Tamil, Telugu, Marathi, Bengali, Punjabi messages
 - Channels: `#general`, `#engineering`, `#sales-india`, `#hr-announcements`
 - Multi-person groups: Q4 Planning, Mumbai Office, Design Sprint
@@ -61,19 +61,19 @@ npm run dev
 - Expandable translations for each message
 - Clearly labeled: **"Demo Workspace — not connected to real Slack"**
 
-### 🔍 Unified Search
+### Unified Search
 - Full-text search across meetings + Slack (DMs always excluded)
 - Results show: source, language, speaker/sender, original + translation
 - Click result → opens source detail
 
-### 📊 Overview Dashboard
+### Overview Dashboard
 - Recent meetings with status badges (Live / Demo / Processing / Completed)
 - Language distribution chart across all content
 - Integration status panel: API health, Web Speech API, Translation, Wispr Flow hook
 
 ---
 
-## 🔧 Configuration
+## Configuration
 
 Copy `.env.example` to `.env` — the app works without any keys.
 
@@ -87,13 +87,13 @@ Copy `.env.example` to `.env` — the app works without any keys.
 
 ---
 
-## 🌐 22 Indian Languages Supported
+## 22 Indian Languages Supported
 
 Hindi · Bengali · Telugu · Marathi · Tamil · Urdu · Gujarati · Kannada · Odia · Malayalam · Punjabi · Assamese · Maithili · Sanskrit · Sindhi · Konkani · Dogri · Kashmiri · Manipuri · Bodo · Santali · Nepali · **Hinglish (code-switching)**
 
 ---
 
-## 🏗️ Architecture
+## Architecture
 
 ```
 vaaniflow/
@@ -118,7 +118,7 @@ vaaniflow/
 
 ---
 
-## 🔗 Wispr Flow Integration
+## Wispr Flow Integration
 
 The integration hook is built in and ready:
 - `src/hooks/useWisprFlow.ts` — documented API surface  
