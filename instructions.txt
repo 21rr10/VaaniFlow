@@ -1,0 +1,86 @@
+remember these initial instructions Round 2 · 27–30 Nov
+
+Build requirements
+Build a working prototype, not a full product. You will build the full version at the finale. Send us three things. A live link is optional. You can submit only once, by 30 Nov, 11:59 pm.
+
+1 · Your code on GitHub
+We start your app from this code. If it does not start, your build cannot move ahead, so check each point:
+
+Keep your GitHub project public, so we can open it.
+Add a Docker setup file (docker-compose.yml). It lets us start your app with one command.
+Open your app on a port in docker-compose.yml (for example ports: - 3000:3000). We open that port, and it must show your app, not a default server page.
+Your app must start and show its main screen without any secret keys (like an OpenAI or Google key). We do not add keys for you. If a feature needs one, it can show a “key not set” message.
+If your app uses environment variables, add a .env.example with placeholder values. Your app must start without a .env file.
+Write your own code during the hackathon, about 300 lines or more. A starter template with only small changes will not pass.
+2 · Demo video on YouTube
+Public or unlisted, 3 minutes or less. Show your product working.
+
+3 · Pitch deck (PDF)
+We read the words in your deck, not the pictures, so write your key points as text. Cover:
+
+Problem and solution: who has the problem and how your product solves it
+Who it is for: who your users are and how many of them there could be
+What it depends on: the voice tools, AI models or other services you use, and what happens if they get costly or stop working
+Launch plan: how you will reach your first users and grow
+4 · Live link (optional)
+A link where anyone can try your product. You get a small bonus if it works. Not having one never counts against you. You host it yourself.
+
+Tip: before you submit, ask a friend to download your code from GitHub and start it. If it works for them, it will work for us.
+
+Prompt
+Submitted
+Quality check passed · Evaluation pending
+What was asked
+Act as a product-minded software engineer. Build a functional prototype of a multilingual workplace intelligence layer for Indian teams.
+
+PRODUCT IDEA
+This is not a chatbot or voice assistant. It quietly supports explicitly authorized workplace meetings and Slack group conversations, preserving multilingual communication and making it understandable and searchable. Users should not need to interact with it during meetings.
+
+Inspect the repository, identify its stack and existing patterns, then implement the smallest complete prototype without replacing working functionality.
+
+CORE EXPERIENCE
+1. Meetings
+- Allow users to start and stop microphone recording after permission. Keep recording and processing status visible; never record secretly.
+- Show live transcription when supported. Prioritize Indian English, Hindi, and Hinglish; detect language changes where possible.
+- Preserve original speech and show English translation separately. Include timestamps, speaker labels, and uncertainty markers when available.
+- Let users review and edit transcripts and replay audio where supported.
+
+2. Slack
+- Support multilingual text and voice messages in authorized team/project channels and multi-person group chats, including permitted private group chats.
+- Exclude one-to-one employee direct messages from ingestion, display, and search.
+- Preserve original messages; show translations separately with sender, channel/group, and date.
+- Use a clearly labeled demo workspace unless an authorized real integration already exists. Never imply a simulation is connected or send/edit Slack messages.
+
+3. Unified search
+- Search saved meeting transcripts and authorized Slack group conversations, excluding one-to-one DMs.
+- Show source, date, meeting/channel/group, original-language excerpt, and translation; let users open the source.
+
+4. Overview
+- Show recent meetings, Slack activity, and integration/processing status. Keep it focused on review and retrieval, not chat or heavy analytics.
+
+LANGUAGE AND DATA PRINCIPLES
+- Preserve original wording, language, and code-switching; never overwrite or silently correct originals.
+- Mark uncertain and simulated content. Use configured speech/translation providers; do not invent credentials or claim unsupported accuracy.
+- If live transcription is unavailable, label scripted content Demo Mode; never present it as live. Use simple local persistence if no backend exists and explain its limits.
+
+PRIVACY AND RELIABILITY
+- Require microphone permission and user-initiated recording; show status and stop when requested.
+- Respect workspace/channel/group permissions, request only necessary access, and never access or index one-to-one DMs.
+- Make permission, transcription, and connection errors visible. No always-on/hidden recording or automatic Slack posting.
+
+DESIGN
+Use a clean enterprise interface with readable transcripts, neutral colors, restrained blue/indigo accents, and compact status indicators. Avoid chatbot layouts and decorative animation. Follow existing design and accessibility patterns.
+
+SCOPE
+Prioritize permission-based meeting capture, honest transcription status, original/translated transcript review, and search. Use a labeled Slack demo unless a real integration already exists. Avoid adding OAuth, cloud storage, administration, analytics, or unconfigured services unless essential to the existing project.
+
+ACCEPTANCE CRITERIA
+- Users can start/stop authorized meeting capture; UI distinguishes live, demo, unavailable, and completed processing.
+- Original multilingual content is preserved with separate translations; saved meeting content is reviewable and searchable.
+- Slack group channels and multi-person group chats are real or clearly labeled demo data; one-to-one DMs are excluded.
+- Errors are visible; no fabricated success. Run relevant tests/build checks and report real versus simulated features and limitations.
+
+What problem it solves: Indian corporate transcription is poorly served by existing meeting tools that struggle with Hinglish, regional languages, accents and frequent language switching, resulting in inaccurate or inaccessible meeting records.
+Who needs it, where and how often: Employees, managers, HR, sales and client-facing teams across Indian enterprises need it every day for internal meetings, client calls, interviews, training and documentation.
+The product idea: Build an India-focused, voice-first transcription and translation layer that captures multilingual conversations, converts them into accurate transcripts and searchable meeting histories, and makes them available for review.
+Why voice comes first: India's workplace communication is inherently multilingual and speech-led, so capturing what people naturally say is more valuable than expecting them to adapt to text-first workflows.
