@@ -6,6 +6,7 @@ import { useTranslation } from '../hooks/useTranslation'
 import { TranscriptViewer } from '../components/TranscriptViewer'
 import { StatusBar } from '../components/StatusBar'
 import { LanguageBadge } from '../components/LanguageBadge'
+import { decodeAudioToWavChunks } from '../utils/audioChunks'
 
 type View = 'list' | 'record' | 'detail'
 
@@ -21,8 +22,10 @@ export function MeetingsPage() {
   const [elapsedMs, setElapsedMs] = useState(0)
   const [error, setError] = useState<string | null>(null)
   const [activeSpeaker, setActiveSpeaker] = useState<string>('auto')
+  const [uploadProgress, setUploadProgress] = useState<{ fileName: string; current: number; total: number } | null>(null)
   const activeSpeakerRef = useRef<string>('auto')
   const activeMeetingRef = useRef<Meeting | null>(null)
+  const fileInputRef = useRef<HTMLInputElement | null>(null)
   const startTimeRef = useRef<number>(0)
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null)
   const { translate } = useTranslation()
@@ -36,6 +39,40 @@ export function MeetingsPage() {
     translateApi.languages().then(r => setLanguages(r.languages)).catch(() => {})
   }, [])
 
+  // ── Shared segment translator & saver ──────────────────────────────────────
+  const saveTranscribedSegment = async (
+    meetingId: number,
+    text: string,
+    lang: string,
+    timestampMs: number,
+    speakerFromBackend?: string,
+    confidence = 0.85,
+  ) => {
+    const isDemo = confidence === 0
+    const isUncertain = confidence > 0 && confidence < 0.5
+    let translationEn: string | null = null
+    if (!lang.startsWith('en')) {
+      translationEn = await translate(text, lang)
+    }
+
+    const speakerLabel =
+      activeSpeakerRef.current === 'auto'
+        ? (speakerFromBackend || 'Speaker 1')
+        : activeSpeakerRef.current
+
+    const newSeg = await meetingsApi.addSegment(meetingId, {
+      meeting_id: meetingId,
+      speaker_label: speakerLabel,
+      timestamp_ms: timestampMs,
+      original_text: text,
+      detected_language: lang,
+      is_uncertain: isUncertain,
+      is_demo: isDemo,
+      translation_en: translationEn,
+    })
+    setSegments(prev => [...prev, newSeg])
+  }
+
   // ── Speech recognition callbacks ───────────────────────────────────────────
   const handleSegment = async (seg: any) => {
     if (!seg.isFinal) {
@@ -46,29 +83,14 @@ export function MeetingsPage() {
     const currentMeeting = activeMeetingRef.current
     if (!currentMeeting) return
 
-    const isDemo = seg.confidence === 0
-    const isUncertain = seg.confidence > 0 && seg.confidence < 0.5
-    let translationEn: string | null = null
-    if (!seg.language.startsWith('en')) {
-      translationEn = await translate(seg.text, seg.language)
-    }
-
-    const speakerLabel =
-      activeSpeakerRef.current === 'auto'
-        ? (seg.speaker_label || 'Speaker 1')
-        : activeSpeakerRef.current
-
-    const newSeg = await meetingsApi.addSegment(currentMeeting.id, {
-      meeting_id: currentMeeting.id,
-      speaker_label: speakerLabel,
-      timestamp_ms: seg.timestamp,
-      original_text: seg.text,
-      detected_language: seg.language,
-      is_uncertain: isUncertain,
-      is_demo: isDemo,
-      translation_en: translationEn,
-    })
-    setSegments(prev => [...prev, newSeg])
+    await saveTranscribedSegment(
+      currentMeeting.id,
+      seg.text,
+      seg.language,
+      seg.timestamp,
+      seg.speaker_label,
+      seg.confidence,
+    )
   }
 
   const { status, supported, permissionDenied, start, startDemo, stop } = useSpeechRecognition({
@@ -124,6 +146,69 @@ export function MeetingsPage() {
       activeMeetingRef.current = updated
       setActiveMeeting(updated)
       setMeetings(prev => prev.map(m => m.id === updated.id ? updated : m))
+    }
+  }
+
+  async function handleFileUpload(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0]
+    e.target.value = ''
+    if (!file) return
+
+    setError(null)
+    setSegments([])
+    setInterimText('')
+    setElapsedMs(0)
+
+    const baseName = file.name.replace(/\.[^/.]+$/, '')
+    const titleToUse = meetingTitle.trim() && meetingTitle !== 'New Meeting' ? meetingTitle : baseName
+    setMeetingTitle(titleToUse)
+    setUploadProgress({ fileName: file.name, current: 0, total: 1 })
+
+    try {
+      const chunks = await decodeAudioToWavChunks(file, 10)
+      if (chunks.length === 0) {
+        setError('No audible speech found in the uploaded audio file.')
+        setUploadProgress(null)
+        return
+      }
+
+      const meeting = await meetingsApi.create({
+        title: titleToUse,
+        language_hint: selectedLang,
+        status: 'processing',
+      })
+      activeMeetingRef.current = meeting
+      setActiveMeeting(meeting)
+      setMeetings(prev => [meeting, ...prev])
+
+      for (let i = 0; i < chunks.length; i++) {
+        setUploadProgress({ fileName: file.name, current: i + 1, total: chunks.length })
+        const res = await meetingsApi.transcribeChunk(chunks[i].wavBlob, selectedLang, meeting.id)
+        if (res.text) {
+          await saveTranscribedSegment(
+            meeting.id,
+            res.text,
+            res.language || selectedLang,
+            chunks[i].timestampMs,
+            res.speaker_label,
+            0.85,
+          )
+        } else if (res.error) {
+          setError(`Transcription service error: ${res.error}`)
+        }
+      }
+
+      const updated = await meetingsApi.update(meeting.id, {
+        status: 'completed',
+        ended_at: new Date().toISOString(),
+      })
+      activeMeetingRef.current = updated
+      setActiveMeeting(updated)
+      setMeetings(prev => prev.map(m => m.id === updated.id ? updated : m))
+    } catch {
+      setError('Could not decode or transcribe the audio file. Please try WAV, MP3, M4A, or WebM.')
+    } finally {
+      setUploadProgress(null)
     }
   }
 
@@ -280,15 +365,30 @@ export function MeetingsPage() {
                   id="start-recording-btn"
                   className="btn btn-primary"
                   onClick={() => handleStartRecording(false)}
-                  disabled={status === 'requesting'}
+                  disabled={status === 'requesting' || Boolean(uploadProgress)}
                 >
                   🎙️ Start Recording
                 </button>
                 <button
+                  id="upload-audio-btn"
+                  className="btn btn-ghost"
+                  onClick={() => fileInputRef.current?.click()}
+                  disabled={status === 'requesting' || Boolean(uploadProgress)}
+                >
+                  📁 Upload Audio File
+                </button>
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept="audio/*"
+                  style={{ display: 'none' }}
+                  onChange={handleFileUpload}
+                />
+                <button
                   id="start-demo-btn"
                   className="btn btn-ghost"
                   onClick={() => handleStartRecording(true)}
-                  disabled={status === 'requesting'}
+                  disabled={status === 'requesting' || Boolean(uploadProgress)}
                 >
                   🎬 Run Demo Recording
                 </button>
@@ -319,6 +419,12 @@ export function MeetingsPage() {
             error={error}
             elapsedMs={elapsedMs}
           />
+          {uploadProgress && (
+            <div className="info-banner" style={{ marginTop: '10px' }}>
+              <span>⏳</span>
+              Transcribing <strong>{uploadProgress.fileName}</strong> — chunk {uploadProgress.current} of {uploadProgress.total}…
+            </div>
+          )}
         </div>
 
         {/* Live transcript preview */}
