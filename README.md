@@ -40,6 +40,14 @@ npm run dev
 # Opens at http://localhost:5173
 ```
 
+### Chrome Extension (Manifest V3)
+Transcribe any live browser meeting (Google Meet, Zoom Web, Teams) directly from a Chrome/Edge tab:
+
+1. Clone the repository (or click **Code -> Download ZIP** on GitHub and extract it).
+2. Open `chrome://extensions` (or `edge://extensions`) and enable **Developer mode**.
+3. Click **Load unpacked** and select the `extension/` folder.
+4. Open a meeting tab, click the **VaaniFlow** extension icon, choose your language and backend (`Live` or `Local`), and click **Start Transcribing Tab**.
+
 ---
 
 ## Features
