@@ -5,22 +5,32 @@ const EXTENSION_REPO_URL = 'https://github.com/21rr10/VaaniFlow/tree/main/extens
 export function ExtensionPage() {
   return (
     <div className="page">
-      <div className="page-header flex items-center justify-between">
+      <div className="page-header flex items-center justify-between" style={{ gap: '12px', flexWrap: 'wrap' }}>
         <div>
           <h1 className="page-title">VaaniFlow Chrome Extension</h1>
           <p className="page-subtitle">
             Transcribe any live Google Meet, Zoom Web, or browser call with one click.
           </p>
         </div>
-        <a
-          href={EXTENSION_REPO_URL}
-          target="_blank"
-          rel="noreferrer"
-          className="btn btn-primary"
-          style={{ textDecoration: 'none' }}
-        >
-          Try out the Extension ↗
-        </a>
+        <div className="flex items-center gap-2">
+          <a
+            href="/vaaniflow-extension.zip"
+            download="vaaniflow-extension.zip"
+            className="btn btn-primary"
+            style={{ textDecoration: 'none' }}
+          >
+            Download Extension (.zip)
+          </a>
+          <a
+            href={EXTENSION_REPO_URL}
+            target="_blank"
+            rel="noreferrer"
+            className="btn btn-ghost"
+            style={{ textDecoration: 'none' }}
+          >
+            View on GitHub ↗
+          </a>
+        </div>
       </div>
 
       <div className="card mb-4">
@@ -34,23 +44,16 @@ export function ExtensionPage() {
 
         <ol style={{ paddingLeft: '20px', lineHeight: '1.9', color: 'var(--text-2)' }}>
           <li>
-            Clone or download the{' '}
-            <a
-              href={EXTENSION_REPO_URL}
-              target="_blank"
-              rel="noreferrer"
-              style={{ color: 'var(--accent)', fontWeight: 600 }}
-            >
-              extension/
-            </a>{' '}
-            folder from GitHub.
+            Click <strong>Download Extension (.zip)</strong> above and extract the{' '}
+            <code>extension</code> folder.
           </li>
           <li>
             Open <code>chrome://extensions</code> in Chrome or Edge and enable{' '}
             <strong>Developer mode</strong> (top right).
           </li>
           <li>
-            Click <strong>Load unpacked</strong> and select the <code>extension/</code> folder.
+            Click <strong>Load unpacked</strong> and select the extracted <code>extension</code>{' '}
+            folder.
           </li>
           <li>
             Join any meeting in a browser tab, click the <strong>VaaniFlow</strong> extension
