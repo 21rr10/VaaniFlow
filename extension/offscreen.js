@@ -69,10 +69,14 @@ async function translateText(text, lang) {
   return null
 }
 
+async function notifyState(patch) {
+  try {
+    await chrome.runtime.sendMessage({ type: 'OFFSCREEN_STATE', ...patch })
+  } catch {}
+}
+
 async function appendStoredSegment(seg) {
-  const { vfSegments = [] } = await chrome.storage.local.get('vfSegments')
-  vfSegments.push(seg)
-  await chrome.storage.local.set({ vfSegments: vfSegments.slice(-30) })
+  await notifyState({ vfSegment: seg })
 }
 
 async function flushChunk(force = false) {
@@ -131,7 +135,7 @@ async function flushChunk(force = false) {
     }
     await appendStoredSegment(segPayload)
   } catch (err) {
-    await chrome.storage.local.set({ vfError: err?.message || 'Transcription error' })
+    await notifyState({ vfError: err?.message || 'Transcription error' })
   } finally {
     inFlight = false
   }
@@ -183,10 +187,10 @@ async function startCapture({ streamId, language, apiBase, meetingTitle }) {
   }
 
   isRecording = true
-  await chrome.storage.local.set({
+  await notifyState({
     vfRecording: true,
     vfMeetingId: currentMeetingId,
-    vfSegments: [],
+    vfResetSegments: true,
     vfError: null,
   })
 
@@ -219,7 +223,7 @@ async function stopCapture() {
 
   currentMeetingId = null
   pcmChunks = []
-  await chrome.storage.local.set({ vfRecording: false })
+  await notifyState({ vfRecording: false })
 }
 
 chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {

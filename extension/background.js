@@ -18,6 +18,23 @@ async function closeOffscreenIfOpen() {
 }
 
 chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
+  if (msg.type === 'OFFSCREEN_STATE') {
+    (async () => {
+      const update = {}
+      if ('vfRecording' in msg) update.vfRecording = msg.vfRecording
+      if ('vfMeetingId' in msg) update.vfMeetingId = msg.vfMeetingId
+      if ('vfError' in msg) update.vfError = msg.vfError
+      if (msg.vfResetSegments) update.vfSegments = []
+      if (msg.vfSegment) {
+        const { vfSegments = [] } = await chrome.storage.local.get('vfSegments')
+        vfSegments.push(msg.vfSegment)
+        update.vfSegments = vfSegments.slice(-30)
+      }
+      await chrome.storage.local.set(update)
+    })()
+    return false
+  }
+
   if (msg.type === 'START_CAPTURE') {
     (async () => {
       try {
