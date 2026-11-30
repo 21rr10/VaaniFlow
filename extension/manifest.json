@@ -1,0 +1,25 @@
+{
+  "manifest_version": 3,
+  "name": "VaaniFlow — Live Meeting Transcriber",
+  "version": "1.0.0",
+  "description": "One-click multilingual meeting transcription and English translation for Google Meet, Zoom Web, and browser calls.",
+  "permissions": [
+    "tabCapture",
+    "offscreen",
+    "activeTab",
+    "storage"
+  ],
+  "host_permissions": [
+    "https://vaaniflow-api-gtv1.onrender.com/*",
+    "http://localhost:8000/*",
+    "https://translate.googleapis.com/*",
+    "https://api.mymemory.translated.net/*"
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "VaaniFlow Transcriber"
+  },
+  "background": {
+    "service_worker": "background.js"
+  }
+}

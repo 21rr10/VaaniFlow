@@ -1,6 +1,6 @@
 import React from 'react'
 
-export type Page = 'overview' | 'meetings' | 'slack' | 'search'
+export type Page = 'overview' | 'meetings' | 'slack' | 'search' | 'extension'
 
 interface SidebarProps {
   activePage: Page
@@ -42,6 +42,14 @@ export function Sidebar({ activePage, onNavigate }: SidebarProps) {
       </div>
 
       <div className="sidebar-footer">
+        <button
+          className={`nav-item ${activePage === 'extension' ? 'active' : ''}`}
+          style={{ width: '100%', marginBottom: '10px', justifyContent: 'flex-start' }}
+          onClick={() => onNavigate('extension')}
+        >
+          <span className="nav-icon">🧩</span>
+          <span>Try out the Extension</span>
+        </button>
         <div className="demo-badge">
           <span>⚡</span>
           Prototype

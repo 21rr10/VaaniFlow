@@ -5,6 +5,7 @@ import { OverviewPage } from './pages/Overview'
 import { MeetingsPage } from './pages/Meetings'
 import { SlackPage } from './pages/Slack'
 import { SearchPage } from './pages/Search'
+import { ExtensionPage } from './pages/Extension'
 
 export default function App() {
   const [page, setPage] = useState<Page>('overview')
@@ -21,6 +22,7 @@ export default function App() {
         {page === 'meetings' && <MeetingsPage />}
         {page === 'slack' && <SlackPage />}
         {page === 'search' && <SearchPage onNavigate={navigate} />}
+        {page === 'extension' && <ExtensionPage />}
       </main>
     </div>
   )
